@@ -18,6 +18,7 @@ jobs:
       DB_NAME: tarefas_homolog
       DB_USER: tarefas
       DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      GRAFANA_PASSWORD: ${{ secrets.GRAFANA_PASSWORD || secrets.DB_PASSWORD }}
       VERSAO: ${{ inputs.versao }}
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +32,7 @@ jobs:
       - name: Voltar para a versão anterior
         run: |
           docker compose pull app
-          docker compose up -d --no-build
+          docker compose up -d --no-build db app
       - name: Confirmar que voltou
         run: bash scripts/smoke_test.sh http://localhost:8000 "$VERSAO"
       - name: Desligar

@@ -3,6 +3,7 @@ import os
 from flask import Flask
 
 from .models import db
+from .observabilidade import registrar_observabilidade
 
 
 def create_app(config=None):
@@ -16,6 +17,7 @@ def create_app(config=None):
         app.config.update(config)
 
     db.init_app(app)
+    registrar_observabilidade(app)
 
     from .routes import bp
 

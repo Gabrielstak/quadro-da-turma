@@ -68,3 +68,13 @@ def test_apagar_tarefa(client):
 def test_tarefa_inexistente(client):
     assert client.put("/api/tarefas/999", json={"concluida": True}).status_code == 404
     assert client.delete("/api/tarefas/999").status_code == 404
+
+
+def test_metricas_expostas(client):
+    client.get("/health")
+    resp = client.get("/metrics")
+    assert resp.status_code == 200
+    texto = resp.get_data(as_text=True)
+    assert "flask_http_request_duration_seconds" in texto
+    assert "flask_http_request_total" in texto
+    assert "app_info" in texto
