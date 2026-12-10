@@ -18,7 +18,7 @@ Aplicação: Quadro da Turma. As imagens são publicadas no GitHub Container Reg
 - O CI passou, porque os testes não verificam a porta do servidor.
 - O deploy em homologação falhou: o teste rápido não conseguiu falar com a API.
 
-![Pull Request #1 mesclado](prints/04-pull-request-merged.png)
+![Pull Request #1 mesclado](prints/04-pull-request-ci-verde.png)
 ![Deploy da v1.1.0 falhou](prints/05-deploy-falhou-v1.1.0.png)
 
 ## 3. Rollback

@@ -1,0 +1,39 @@
+name: Segurança
+
+# Workflow reutilizável: chamado pelo CI (push/PR) e pelo CD (tags).
+on:
+  workflow_call:
+
+env:
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+
+jobs:
+  sast:
+    name: SAST (Bandit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install bandit==1.7.10
+      - name: Análise estática do código
+        # -ll = falha em problemas de severidade média ou alta
+        run: bandit -r app -ll
+
+  dependencias:
+    name: Dependências e segredos (pip-audit + Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
+      - name: Vulnerabilidades conhecidas nas bibliotecas Python
+        run: pip-audit -r requirements.txt
+      - name: Trivy (dependências, segredos e Dockerfile)
+        run: |
+          docker run --rm -v "$PWD:/src" "$TRIVY_IMAGE" fs \
+            --scanners vuln,secret,misconfig \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
